@@ -28,10 +28,10 @@ Slides: `slides/slides.pdf`.
 ```bash
 python3 -m venv ~/.venvs/edav          # a venv path cannot contain ":" so keep it outside this folder
 ~/.venvs/edav/bin/pip install -r requirements.txt
-~/.venvs/edav/bin/python scripts/01_aggregate.py      # raw trips -> output/daily_by_group.csv, output/cbd_zones.csv
+~/.venvs/edav/bin/python scripts/01_aggregate.py      # raw trips -> output/daily_by_group*.csv, cbd_zones.csv, data_quality.csv
 ~/.venvs/edav/bin/python scripts/02_figures.py        # proposal figures (fig1-fig3)
-~/.venvs/edav/bin/python scripts/03_estimates.py      # -> output/estimates.csv
-~/.venvs/edav/bin/python scripts/04_rider_cost.py     # raw trips -> output/rider_cost.csv
+~/.venvs/edav/bin/python scripts/03_estimates.py      # -> output/estimates.csv, estimates_robustness.csv
+~/.venvs/edav/bin/python scripts/04_rider_cost.py     # raw trips -> output/rider_cost.csv, rider_cost_by_company.csv
 ~/.venvs/edav/bin/python scripts/05_final_figures.py  # -> output/fig_A, fig_B, fig_C
 cd slides && pdflatex slides.tex                       # -> slides/slides.pdf
 ```
@@ -46,6 +46,7 @@ cd slides && pdflatex slides.tex                       # -> slides/slides.pdf
 | 3 | `output/fig_A_seasonal.png`, −7.9% / −7.5% | `05_final_figures.py`, `03_estimates.py` | `daily_by_group.csv` |
 | 4 | `output/fig_B_effects.png`, −0.3% and CIs | `05_final_figures.py`, `03_estimates.py` | `estimates.csv` |
 | 5 | `output/fig_C_rider_cost.png`, 99%, $18.4M, −$5.31 | `05_final_figures.py`, `04_rider_cost.py` | `rider_cost.csv` |
+| backup / Q&A | robustness checks (see below) | `03_estimates.py`, `04_rider_cost.py` | `daily_by_group*.csv`, raw trips |
 | proposal | `output/fig1_trips.png`, `fig2_wait.png`, `fig3_driver_pay.png` | `02_figures.py` | `daily_by_group.csv` |
 
 ## Cleaning and definitions
@@ -54,9 +55,12 @@ cd slides && pdflatex slides.tex                       # -> slides/slides.pdf
   after Jan 6, 2025 paid `cbd_congestion_fee` (and it had over 100 pickups). This gives 38 Manhattan
   zones; all are above 95% and the next zone is 69%, so the cutoff is sharp.
 - **Trip groups.** `cbd` = pickup or drop-off in a CBD zone. `outer` = both ends in Brooklyn, Queens,
-  Bronx or Staten Island (our comparison group). `other` = everything else (e.g. upper Manhattan,
-  airports).
-- **Wait time** = request to pickup, in minutes. Lyft's `on_scene_datetime` is 99.7% missing, so we do
+  Bronx or Staten Island (our comparison group). JFK (zone 132) and LaGuardia (138) are in Queens in the
+  zone lookup, so outer-borough trips to or from those airports are in `outer`; a robustness check moves
+  them to `other`. `other` = everything else (e.g. upper Manhattan, Newark airport, Manhattan to outer
+  borough trips that do not touch the CBD).
+- **Wait time** = request to pickup, in minutes. `on_scene_datetime` is only recorded for wheelchair-accessible
+  dispatches (99.7% missing for Lyft; both companies' rates are in `output/data_quality.csv`), so we do
   not use it. Waits outside 0–60 minutes are dropped.
 - **Schema.** `cbd_congestion_fee` only exists from 2025, so files are read with `union_by_name=true`
   (the column is empty before 2025).
@@ -71,6 +75,27 @@ cd slides && pdflatex slides.tex                       # -> slides/slides.pdf
   nearby days are correlated. 196 days.
 - **Rider cost (`04_rider_cost.py`).** Average of each fee column per CBD trip with a positive base
   fare. "Tolls, taxes, other fees" = tolls + black car fund + sales tax + airport fee. Tips excluded.
+
+## Robustness checks (`output/estimates_robustness.csv`)
+
+Same model as the main estimate, on other samples and "after" windows:
+
+- **Lyft fee credit.** Lyft credited riders the $1.50 fee through Jan 31, 2025, so in January Lyft
+  riders did not effectively pay it. We re-estimate with the after window set to Jan 6–31 only and Feb
+  1–28 only, and separately for Uber and Lyft. With February only, the effect on trips is +0.4%
+  (95% CI −5.5% to +6.7%), the same conclusion as the main estimate. `rider_cost_by_company.csv`
+  shows, by company and month, how often the fee column was charged.
+- **Airports in the comparison group.** The same model with JFK/LGA trips moved out of `outer`.
+- **Spillover into the outer boroughs.** If the fee pushed drivers or riders out of Manhattan, outer
+  borough trips would change. We compare outer-borough trips, fares and waits on their own (2024-25
+  change minus 2023-24 change, no CBD ratio). Outer trips: +1.8% (95% CI −4.2% to +8.1%), no clear
+  spillover. Because this has no comparison group, citywide shocks are not removed, so it is a rough
+  check. One result to note: outer-borough base fare per trip fell 3.2% more in January 2025 than in
+  January 2024 (95% CI −5.1% to −1.3%), but not in February.
+
+The Uber/Lyft split and the airport check need `daily_by_group_company.csv` and
+`daily_by_group_noairport.csv`, which `01_aggregate.py` makes from the raw trips; `03_estimates.py`
+skips them if those files are missing.
 
 ## AI use
 
