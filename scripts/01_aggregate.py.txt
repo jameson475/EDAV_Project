@@ -1,0 +1,50 @@
+"""Aggregate NYC TLC High-Volume FHV trips (Uber/Lyft) to a daily table by trip group.
+
+CBD zones are identified from the data: taxi zones where >90% of pickups after
+Jan 6, 2025 were charged the cbd_congestion_fee.
+Groups:
+  cbd   = pickup or dropoff in a CBD zone
+  outer = pickup and dropoff both outside Manhattan (and not airports)
+  other = everything else (e.g., Upper Manhattan, airport trips)
+"""
+import duckdb, pathlib
+root = pathlib.Path(__file__).resolve().parents[1]
+data, out = root / "data", root / "output"
+con = duckdb.connect()
+con.sql(f"create view trips as select * from read_parquet('{data}/fhvhv_tripdata_*.parquet', union_by_name=true)")
+con.sql(f"create table zones as select * from read_csv('{data}/taxi_zone_lookup.csv')")
+
+cbd = con.sql("""
+  select PULocationID zone from trips
+  where pickup_datetime >= '2025-01-06' and pickup_datetime < '2025-03-01'
+  group by 1 having count(*) > 100 and avg((cbd_congestion_fee > 0)::int) > 0.9
+""").df()
+cbd.to_csv(out / "cbd_zones.csv", index=False)
+print("CBD zones:", len(cbd))
+con.register("cbd", cbd)
+
+daily = con.sql("""
+  with t as (
+    select cast(pickup_datetime as date) d, hvfhs_license_num lic,
+      PULocationID in (select zone from cbd) or DOLocationID in (select zone from cbd) touches_cbd,
+      pz.Borough pb, dz.Borough db,
+      date_diff('second', request_datetime, pickup_datetime) / 60.0 wait_min,
+      base_passenger_fare fare, driver_pay, tips, cbd_congestion_fee fee, trip_miles
+    from trips
+    left join zones pz on PULocationID = pz.LocationID
+    left join zones dz on DOLocationID = dz.LocationID
+    where (pickup_datetime >= '2023-11-01' and pickup_datetime < '2024-03-01') or (pickup_datetime >= '2024-11-01' and pickup_datetime < '2025-03-01')
+  )
+  select d,
+    case when touches_cbd then 'cbd'
+         when pb in ('Brooklyn','Queens','Bronx','Staten Island')
+          and db in ('Brooklyn','Queens','Bronx','Staten Island') then 'outer'
+         else 'other' end grp,
+    count(*) trips,
+    avg(wait_min) filter (where wait_min between 0 and 60) mean_wait,
+    median(wait_min) filter (where wait_min between 0 and 60) median_wait,
+    sum(fare) fare, sum(driver_pay) driver_pay, sum(tips) tips, sum(fee) fee, sum(trip_miles) miles
+  from t group by all order by d, grp
+""").df()
+daily.to_csv(out / "daily_by_group.csv", index=False)
+print(daily.groupby("grp").trips.sum())

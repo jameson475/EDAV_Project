@@ -1,0 +1,73 @@
+"""Seasonally adjusted (difference-in-differences) estimates of the congestion-pricing effect.
+
+For each day we compare CBD trips with outer-borough trips (outer = control group).
+For each season (2023-24 = no policy, 2024-25 = policy) we take the change in that
+CBD-vs-outer gap from the "before" window (Nov 1 - Dec 19) to the "after" window
+(Jan 6 - Feb 28). The policy effect is the 2024-25 change minus the 2023-24 change,
+so the normal holiday-to-winter seasonal swing cancels out.
+
+Estimated by OLS on daily data:  y = season + after + season:after + day-of-week,
+where y is the daily CBD-vs-outer gap. The season:after coefficient is the effect.
+Newey-West (HAC, 7 lags) standard errors allow for correlation between nearby days.
+Thanksgiving week (Wed-Sun) is dropped in both seasons.
+Output: output/estimates.csv
+"""
+import pathlib
+import numpy as np
+import pandas as pd
+import statsmodels.formula.api as smf
+
+root = pathlib.Path(__file__).resolve().parents[1]
+out = root / "output"
+d = pd.read_csv(out / "daily_by_group.csv", parse_dates=["d"])
+
+w = d.pivot_table(index="d", columns="grp",
+                  values=["trips", "median_wait", "fare", "driver_pay"])
+day = pd.DataFrame({
+    # log ratio, so 100 * coefficient is roughly a % change
+    "trips": np.log(w["trips"]["cbd"] / w["trips"]["outer"]),
+    "fare_per_trip": np.log((w["fare"]["cbd"] / w["trips"]["cbd"])
+                            / (w["fare"]["outer"] / w["trips"]["outer"])),
+    "pay_per_trip": np.log((w["driver_pay"]["cbd"] / w["trips"]["cbd"])
+                           / (w["driver_pay"]["outer"] / w["trips"]["outer"])),
+    # differences in minutes / percentage points
+    "wait_gap": w["median_wait"]["cbd"] - w["median_wait"]["outer"],
+    "pay_share_cbd": 100 * w["driver_pay"]["cbd"] / w["fare"]["cbd"],
+}).reset_index()
+
+day["season"] = np.where(day.d >= "2024-11-01", "2024-25", "2023-24")
+md = day.d.dt.strftime("%m-%d")
+before = (md >= "11-01") & (md <= "12-19")
+after = (md >= "01-06") & (md <= "02-28")
+thanksgiving = day.d.between("2023-11-22", "2023-11-26") | day.d.between("2024-11-27", "2024-12-01")
+day = day[(before | after) & ~thanksgiving].copy()
+day["after"] = (day.d.dt.month <= 2).astype(int)
+day["policy_season"] = (day.season == "2024-25").astype(int)
+day["dow"] = day.d.dt.day_of_week
+
+rows = []
+labels = {
+    "trips": ("Trips (CBD vs outer)", "%", True),
+    "fare_per_trip": ("Base fare per trip (CBD vs outer)", "%", True),
+    "pay_per_trip": ("Driver pay per trip (CBD vs outer)", "%", True),
+    "wait_gap": ("Median wait gap, CBD minus outer", "min", False),
+    "pay_share_cbd": ("Driver pay share of fare, CBD trips", "pp", False),
+}
+for y, (lab, unit, is_log) in labels.items():
+    m = smf.ols(f"{y} ~ policy_season * after + C(dow)", data=day).fit(
+        cov_type="HAC", cov_kwds={"maxlags": 7})
+    k = "policy_season:after"
+    est, lo, hi = m.params[k], *m.conf_int().loc[k]
+    # raw changes in each season (before -> after), for the slides
+    g = day.groupby(["season", "after"])[y].mean()
+    ch_23, ch_24 = g["2023-24"][1] - g["2023-24"][0], g["2024-25"][1] - g["2024-25"][0]
+    f = (lambda v: 100 * (np.exp(v) - 1)) if is_log else (lambda v: v)
+    rows.append({"measure": lab, "unit": unit,
+                 "change_2023_24": f(ch_23), "change_2024_25": f(ch_24),
+                 "effect": f(est), "ci_low": f(lo), "ci_high": f(hi),
+                 "p_value": m.pvalues[k], "n_days": int(m.nobs)})
+
+res = pd.DataFrame(rows)
+res.to_csv(out / "estimates.csv", index=False)
+pd.set_option("display.width", 200)
+print(res.round(2).to_string(index=False))

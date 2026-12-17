@@ -1,0 +1,100 @@
+% 16:9 slide deck built with the article class (no beamer needed).
+% Compile:  pdflatex slides.tex   (figures come from ../output/, made by scripts/05_final_figures.py)
+\documentclass[12pt]{article}
+\usepackage[paperwidth=10in,paperheight=5.625in,margin=0.42in,top=0.36in,bottom=0.32in]{geometry}
+\usepackage{graphicx,xcolor,helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\graphicspath{{../output/}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\definecolor{accent}{HTML}{C8102E}
+\newcommand{\hl}[1]{\textcolor{accent}{\textbf{#1}}}
+\newcommand{\slide}[1]{\newpage\raggedright{\LARGE\bfseries #1}\par\vspace{2pt}{\color{accent}\rule{\linewidth}{1.2pt}}\par\vspace{10pt}}
+\newcommand{\pagenum}[1]{\vfill\hfill{\footnotesize\color{gray}#1}}
+\renewcommand{\labelitemi}{\textcolor{accent}{\textbullet}}
+\let\olditemize\itemize\renewcommand{\itemize}{\olditemize\setlength{\itemsep}{4pt}\setlength{\leftmargin}{1em}}
+
+\begin{document}
+
+% 1 ---------------------------------------------------------------
+\vspace*{0.8in}
+{\fontsize{30}{35}\selectfont\bfseries Did Congestion Pricing Change\\[4pt] NYC Ride-Hail?}\\[14pt]
+{\Large Trips, wait times, and what riders and drivers paid}\\[0.7in]
+{\large\textbf{Project 38}}\\[6pt]
+{\large Jianyi Hou (jh5297) \qquad Jie Zhang (jz3382)}\\[6pt]
+{\normalsize\color{gray}STAT GR5702 Exploratory Data Analysis \& Visualization, Fall 2026}
+\pagenum{1}
+
+% 2 ---------------------------------------------------------------
+\slide{The question}
+\begin{minipage}[t]{0.53\linewidth}
+\textbf{What happened.} On Jan 5, 2025 New York began charging vehicles that enter Manhattan south of 60th St. Every Uber/Lyft trip that starts, ends or passes through the zone pays \hl{\$1.50}.\\[12pt]
+\textbf{Why it matters.} About a third of all Uber/Lyft trips touch the zone. If the fee pushed riders away, drivers lose work; if it cleared traffic, riders should wait less.\\[12pt]
+\textbf{Our question.} Did Uber/Lyft \emph{trips}, \emph{wait times}, \emph{fares} or \emph{driver pay} in the zone change?
+\end{minipage}\hfill
+\begin{minipage}[t]{0.42\linewidth}
+\textbf{Data:} NYC TLC High-Volume For-Hire Vehicle trip records (NYC Open Data), one row per Uber/Lyft trip.
+\begin{itemize}
+\item Nov--Feb of 2023--24 and 2024--25
+\item \hl{160 million trips}, 3.9 GB
+\item ``Zone'' = 38 taxi zones where over 90\% of 2025 pickups paid the fee
+\end{itemize}
+\textbf{Comparison:} zone trips vs.\ outer-borough trips, \emph{and} this winter vs.\ the winter before (no fee).
+\end{minipage}
+\pagenum{2}
+
+% 3 ---------------------------------------------------------------
+\slide{1. The drop after January 5 is the normal winter drop}
+\centering
+\includegraphics[height=3.66in]{fig_A_seasonal.png}\\[4pt]
+\normalsize Zone trips fell \hl{7.9\%} relative to outer-borough trips after the fee started, but they fell \textbf{7.5\%} the year before, with no fee.
+\pagenum{3}
+
+% 4 ---------------------------------------------------------------
+\slide{2. Once the season is removed, the effect is about zero}
+\centering
+\includegraphics[height=3.66in]{fig_B_effects.png}\\[4pt]
+\normalsize Effect on trips: \hl{\textminus 0.3\%} (95\% CI \textminus 5.2\% to +4.9\%). Fares, driver pay and wait times are also not distinguishable from zero.
+\pagenum{4}
+
+% 5 ---------------------------------------------------------------
+\slide{3. Riders paid the fee, but barely noticed it}
+\centering
+\includegraphics[height=3.66in]{fig_C_rider_cost.png}\\[4pt]
+\normalsize 99\% of zone trips paid it (\hl{\$18.4M} in 8 weeks), but it was only 4\% of the average trip, and the usual winter fare drop (\textminus\$5.31) was larger.
+\pagenum{5}
+
+% 6 ---------------------------------------------------------------
+\slide{Limitations and next steps}
+\begin{minipage}[t]{0.47\linewidth}
+\textbf{Limitations}
+\begin{itemize}
+\item Only two winters: the CI ($\pm$5\%) cannot rule out a small effect.
+\item Outer-borough trips are our control group; the fee could have changed them too.
+\item Average fares hide surge pricing, which moves with traffic.
+\end{itemize}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}
+\textbf{Next steps}
+\begin{itemize}
+\item Add all of 2023--2025 so every month has a same-month comparison.
+\item Zone-level maps: did trips shift to just outside the boundary?
+\item Break down by hour of day and trip length.
+\end{itemize}
+\end{minipage}
+\vspace{0.4in}
+
+\centering{\Large\textbf{Takeaway:} a \$1.50 fee on a \$40 Uber/Lyft trip did not change\\ how often people rode, how long they waited, or what drivers earned.}
+\pagenum{6}
+
+% 7 ---------------------------------------------------------------
+\slide{AI use statement}
+\begin{itemize}\setlength\itemsep{10pt}
+\item \textbf{Coding:} we used Claude (Anthropic) to help write and debug the DuckDB aggregation, the regression script and the matplotlib figure code.
+\item \textbf{Visualization and slides:} we used it to suggest figure layouts and to tighten slide wording.
+\item \textbf{What we did ourselves:} chose the question and the comparison design, defined the zone from the fee column, checked the numbers on these slides against the trip data, and decided what to present.
+\item We can explain how each graph and number was produced. Code and data sources: see our supporting-work submission.
+\end{itemize}
+\pagenum{7}
+
+\end{document}

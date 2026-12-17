@@ -1,0 +1,71 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.7in]{geometry}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{booktabs}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\pagestyle{empty}
+\renewcommand{\section}[1]{\par\vspace{5pt}{\normalsize\bfseries #1}\par\vspace{1pt}}
+
+\begin{document}
+
+{\large\textbf{Did Congestion Pricing Change NYC Ride-Hail? Trips, Wait Times, and Driver Pay}}\\[2pt]
+STAT GR5702 Final Project Proposal \quad|\quad Project group: [Project N]\\
+Members: [Name 1], [Name 2], [Name 3] \quad|\quad 
+Target: NYC Open Data Project Gallery (option 1)
+
+\section{Motivation and questions}
+On January 5, 2025, New York began charging vehicles that enter Manhattan south of 60th Street (the Central Business District, CBD). Uber and Lyft trips that start, end, or pass through the CBD pay a \$1.50 fee. Most public discussion has focused on traffic and transit. We ask how the policy affected the ride-hail market itself:
+\begin{enumerate}\itemsep0pt
+  \item \textbf{Demand:} Did ride-hail trips to and from the CBD fall relative to trips elsewhere in the city?
+  \item \textbf{Service:} With less traffic, did riders wait less for a pickup?
+  \item \textbf{Drivers:} How much of each fare do drivers keep, and did that change for CBD trips?
+\end{enumerate}
+
+\section{Data}
+\textbf{NYC TLC High-Volume For-Hire Vehicle (HVFHV) Trip Records}, published monthly by the Taxi and Limousine Commission on NYC Open Data and the TLC website. Each row is one Uber or Lyft trip with request, pickup and drop-off timestamps; pickup and drop-off taxi zones (263 zones); trip miles; base passenger fare; tips; driver pay; and, from 2025, a \texttt{cbd\_congestion\_fee} column. We also use the TLC \textbf{Taxi Zone Lookup} table.
+\begin{itemize}\itemsep0pt
+  \item \textbf{Size so far:} 8 months (Nov--Feb of 2023--24 and 2024--25), about 160 million trips and 3.9 GB of Parquet. One month has about 20 million rows (15.4M Uber, 5.0M Lyft in Jan 2025).
+  \item \textbf{Defining the CBD from the data:} we label a zone as CBD if more than 90\% of its pickups after Jan 6, 2025 paid the fee. This gives 38 Manhattan zones with a sharp cutoff (all above 95\%; the next zone is 68\%).
+  \item \textbf{Trip groups:} \emph{CBD} (pickup or drop-off in a CBD zone), \emph{outer borough only} (both ends in Brooklyn, Queens, Bronx, or Staten Island; our comparison group), and \emph{other}.
+  \item \textbf{Data issues found:} Lyft's \texttt{on\_scene\_datetime} is 99.7\% missing, so we measure wait time as request to pickup for both companies. Waits outside 0--60 minutes are dropped. The fee column does not exist before 2025, so pre-policy files are read with schema alignment.
+\end{itemize}
+Processing is done in Python with DuckDB (PySpark for the full multi-year run), which aggregates raw trips into daily zone-group tables. Visualization will be done in R (ggplot2) and Python.
+
+\section{Initial analysis}
+A naive before/after comparison (Nov 1--Dec 19, 2024 vs Jan 6--Feb 28, 2025) suggests large effects. Relative to outer-borough trips, CBD trips fell 5.6\%, fare per trip fell 10.1\%, and median wait fell 6.5\%. \textbf{But the same comparison one year earlier, with no policy, shows almost the same changes} (4.7\%, 8.1\%, and 8.9\%). Figures 1 and 2 overlay the two seasons on the same calendar: the curves nearly coincide after January 5, so most of the naive ``effect'' is the normal holiday-to-winter seasonal pattern.
+
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+CBD change relative to outer-borough trips & 2023--24 (no policy) & 2024--25 (policy) & Difference \\
+\midrule
+Trips per day & $-4.7\%$ & $-5.6\%$ & $-0.9$ pp \\
+Base fare per trip & $-8.1\%$ & $-10.1\%$ & $-2.0$ pp \\
+Driver pay per trip & $-9.6\%$ & $-10.2\%$ & $-0.6$ pp \\
+Median wait (request to pickup) & $-8.9\%$ & $-6.5\%$ & $+2.3$ pp \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\includegraphics[width=0.49\linewidth]{../output/fig1_trips.png}\hfill
+\includegraphics[width=0.49\linewidth]{../output/fig2_wait.png}
+
+\begin{minipage}{0.55\linewidth}
+\includegraphics[width=\linewidth]{../output/fig3_driver_pay.png}
+\end{minipage}\hfill
+\begin{minipage}{0.42\linewidth}\small
+\textbf{Fig 3} shows a pattern that holds in both years: drivers keep about 70--75\% of the base fare on CBD trips but about 81--83\% on outer-borough trips. The CBD share was also lower in 2024--25 than a year earlier. The Thanksgiving dip in Fig 1 shifts because the holiday fell a week earlier in 2023.
+\end{minipage}
+
+\section{Plan for the final project}
+\begin{enumerate}\itemsep0pt
+  \item \textbf{Extend the data} to Jan 2023--Dec 2025 so that each policy month has a same-month comparison from the year before.
+  \item \textbf{Estimate the effect formally} with a difference-in-differences model at the zone-day level (CBD vs outer zones, before vs after, with a prior-year control), and report confidence intervals.
+  \item \textbf{Look below the averages:} by hour of day, by trip distance, Uber vs Lyft, and trips that only pass through the CBD.
+  \item \textbf{Explain the driver-pay gap:} test whether the lower CBD share comes from trip length, surge timing, or airport trips.
+  \item \textbf{Visual deliverable for the Gallery:} interactive zone maps of trip and wait-time changes, plus a short write-up and reproducible code on GitHub.
+\end{enumerate}
+
+\end{document}
