@@ -59,9 +59,9 @@ cd slides && pdflatex slides.tex                       # -> slides/slides.pdf
   zone lookup, so outer-borough trips to or from those airports are in `outer`; a robustness check moves
   them to `other`. `other` = everything else (e.g. upper Manhattan, Newark airport, Manhattan to outer
   borough trips that do not touch the CBD).
-- **Wait time** = request to pickup, in minutes. `on_scene_datetime` is only recorded for wheelchair-accessible
-  dispatches (99.7% missing for Lyft; both companies' rates are in `output/data_quality.csv`), so we do
-  not use it. Waits outside 0–60 minutes are dropped.
+- **Wait time** = request to pickup, in minutes. `on_scene_datetime` (driver arrives) is 99.7% missing for Lyft
+  but complete for Uber (`output/data_quality.csv`). To measure both companies the same way we use
+  request to pickup and do not use `on_scene_datetime`. Waits outside 0–60 minutes are dropped.
 - **Schema.** `cbd_congestion_fee` only exists from 2025, so files are read with `union_by_name=true`
   (the column is empty before 2025).
 - **Time windows.** Before = Nov 1–Dec 19, after = Jan 6–Feb 28, in both seasons. Dec 20–Jan 5
@@ -81,11 +81,27 @@ cd slides && pdflatex slides.tex                       # -> slides/slides.pdf
 Same model as the main estimate, on other samples and "after" windows:
 
 - **Lyft fee credit.** Lyft credited riders the $1.50 fee through Jan 31, 2025, so in January Lyft
-  riders did not effectively pay it. We re-estimate with the after window set to Jan 6–31 only and Feb
-  1–28 only, and separately for Uber and Lyft. With February only, the effect on trips is +0.4%
-  (95% CI −5.5% to +6.7%), the same conclusion as the main estimate. `rider_cost_by_company.csv`
-  shows, by company and month, how often the fee column was charged.
-- **Airports in the comparison group.** The same model with JFK/LGA trips moved out of `outer`.
+  riders did not effectively pay it. The data do not show the credit: `cbd_congestion_fee` is charged on
+  98% of Lyft CBD trips in both January and February 2025 (99% for Uber), so the "99% paid" figure
+  means "charged", and Lyft riders were refunded it in January (`rider_cost_by_company.csv`).
+  We re-estimate with the after window set to Jan 6–31 only and Feb 1–28 only, and for each company:
+
+  | Trips, CBD vs outer (95% CI) | Jan 6–Feb 28 | Jan 6–31 | Feb 1–28 |
+  |---|---|---|---|
+  | All trips (main) | −0.3% (−5.2, +4.9) | −1.0% (−6.6, +4.9) | +0.4% (−5.5, +6.7) |
+  | Uber only | −0.6% (−5.9, +5.0) | −3.5% (−9.0, +2.4) | +2.1% (−4.6, +9.2) |
+  | Lyft only | +1.6% (−4.1, +7.7) | **+7.6% (+0.8, +14.7)** | −3.6% (−8.3, +1.3) |
+
+  The pooled result does not depend on January. Lyft looks different: its CBD trips rose in January,
+  when Lyft riders were refunded the fee, and fell in February, after the credit ended. This fits riders
+  switching to Lyft while it was cheaper, but it is one of many estimates in the table and Lyft's CI is
+  wide, so treat it as suggestive. Lyft's CBD base fare per trip (−6.8%, CI −10.2 to −3.2) and driver
+  pay per trip (−5.1%, CI −8.2 to −1.9) also fell relative to outer trips, in both months; Uber's did not
+  change. The pooled fare and pay estimates (no significant change) are mostly Uber, which has about 74%
+  of trips.
+- **Airports in the comparison group.** Moving JFK/LGA trips out of `outer` changes nothing: the effect
+  on trips is −0.2% (95% CI −5.0 to +4.7), and fares, pay and waits stay within 0.5 points of the main
+  estimates.
 - **Spillover into the outer boroughs.** If the fee pushed drivers or riders out of Manhattan, outer
   borough trips would change. We compare outer-borough trips, fares and waits on their own (2024-25
   change minus 2023-24 change, no CBD ratio). Outer trips: +1.8% (95% CI −4.2% to +8.1%), no clear

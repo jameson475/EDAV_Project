@@ -35,12 +35,13 @@ cbd = con.sql("""
   select PULocationID zone from trips
   where pickup_datetime >= '2025-01-06' and pickup_datetime < '2025-03-01'
   group by 1 having count(*) > 100 and avg((cbd_congestion_fee > 0)::int) > 0.9
+  order by 1
 """).df()
 cbd.to_csv(out / "cbd_zones.csv", index=False)
 print("CBD zones:", len(cbd))
 con.register("cbd", cbd)
 
-# on_scene_datetime is only recorded for wheelchair-accessible dispatches (TLC data dictionary)
+# on_scene_datetime: 99.7% missing for Lyft, complete for Uber (see output/data_quality.csv)
 quality = con.sql(f"""
   select {COMPANY} company, count(*) trips,
     avg((on_scene_datetime is null)::int) share_missing_on_scene,
