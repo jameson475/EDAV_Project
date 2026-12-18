@@ -9,8 +9,8 @@ ride-hail trips, wait times, fares and driver pay in the CBD changed.
 **Findings.** The drop in CBD trips after January 5 (−7.9% relative to outer-borough trips) is almost
 the same as the normal winter drop a year earlier (−7.5%, no fee). Adjusted for that seasonal pattern,
 the estimated effect on trips is −0.3% (95% CI −5.2% to +4.9%), and fares, driver pay and wait times
-also show no significant change. Riders did pay the fee (99% of CBD trips, $18.4M in Jan 6–Feb 28),
-but it was about 4% of an average $40 trip and smaller than the usual winter fall in base fares.
+also show no significant change. The fee was charged on 99% of CBD trips ($18.4M in Jan 6–Feb 28; Lyft refunded it to its
+riders until Jan 31), but it was about 4% of an average $40 trip and smaller than the usual winter fall in base fares.
 
 Slides: `slides/slides.pdf`.
 

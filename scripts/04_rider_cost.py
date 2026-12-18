@@ -3,7 +3,7 @@
 Averages every fee column of the raw HVFHV records over trips that touch the CBD
 (pickup or drop-off in a CBD zone, see 01_aggregate.py), by season and window.
 Windows match 03_estimates.py: before = Nov 1 - Dec 19, after = Jan 6 - Feb 28.
-Also reports how many CBD trips actually paid the new cbd_congestion_fee.
+Also reports how many CBD trips were charged the new cbd_congestion_fee.
 Outputs: output/rider_cost.csv
          output/rider_cost_by_company.csv  (same, by company and month: Lyft credited riders
                                             the fee through Jan 31, 2025)
