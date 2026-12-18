@@ -93,6 +93,6 @@ ax.annotate(f"${c.cbd_fee[i_fee]:.2f}", xy=(left[i_fee] - c.cbd_fee[i_fee] / 2, 
             arrowprops=dict(arrowstyle="-", color=RED))
 ax.set_xlim(0, 52); ax.set_xlabel("Average amount per CBD trip, before tips ($)")
 ax.legend(ncol=4, frameon=False, fontsize=9.5, loc="upper center", bbox_to_anchor=(0.45, -0.18))
-ax.set_title("Riders paid the fee, but winter fares fell by more")
+ax.set_title("The fee was charged, but winter fares fell by more")
 fig.tight_layout(); fig.savefig(out / "fig_C_rider_cost.png", dpi=200); plt.close(fig)
 print("saved fig_A, fig_B, fig_C")

@@ -39,18 +39,19 @@ dot is close to zero, and every interval crosses zero. Trips: −0.3%, with a 95
 wait-time gap between zone and outer pickups: +0.1 minutes, also zero. So we find no measurable
 change in demand or service.
 
-**Slide 5 (Jie, 60 s).** Why didn't demand move? Riders did pay the fee: 99% of zone trips were
-charged, $18.4 million in the first eight weeks. But look at the size. Each bar is what an average
+**Slide 5 (Jie, 60 s).** Why didn't demand move? The fee was charged on 99% of zone trips,
+$18.4 million in the first eight weeks. But look at the size. Each bar is what an average
 zone trip costs before tips. The fee, in red, is $1.49 on a trip of about $40, roughly 4%, and it
 sits on top of an existing state congestion surcharge. Meanwhile base fares fall every winter: in
 2024-25 the base fare dropped by $5.31 from fall to winter, more than three times the fee. So the
 average rider actually paid less in January than in November, even with the fee.
 
 **Slide 6 (Jie, 30 s).** Limitations: two winters give wide intervals, so we can't rule out an effect
-of a few percent; and the outer boroughs could have been affected too. Next we'd add all of
+of a few percent; the outer boroughs could have been affected too, though on their own they show no
+clear change; and Uber and Lyft did not respond the same way, which the averages hide. Next we'd add all of
 2023–2025, map zone-level changes to look for trips shifting to just outside the boundary, and split
-by hour of day. Bottom line: for Uber and Lyft, a $1.50 fee on a $40 trip didn't change ridership,
-waits, or driver pay. Thank you.
+by hour of day. Bottom line: after a $1.50 fee on a $40 trip, we find no change in
+ridership bigger than about 5%, and no significant change in waits or driver pay. Thank you.
 
 **Slide 7.** Leave the AI statement on screen during questions.
 
@@ -79,8 +80,8 @@ So "no effect" means no effect bigger than about ±5%, not proof of exactly zero
 **Why drop Dec 20–Jan 5 and Thanksgiving?** Holiday travel is huge and lands on different weekdays
 each year. The policy started right after the holidays, so keeping them would mix the two.
 
-**How did you handle messy or missing data?** Lyft's on-scene timestamp is 99.7% missing, so wait time
-is request-to-pickup for both companies. We drop waits outside 0–60 minutes. The fee column doesn't
+**How did you handle messy or missing data?** Lyft's on-scene timestamp is 99.7% missing (Uber's is
+complete), so to measure both companies the same way, wait time is request-to-pickup. We drop waits outside 0–60 minutes. The fee column doesn't
 exist before 2025, so we read files with `union_by_name`.
 
 **Why median wait, not mean?** Wait times are right-skewed (a few very long waits); the median is more
@@ -99,4 +100,27 @@ found almost the same pattern in the year without the policy.
 **What didn't work?** Lyft's on-scene time (mostly missing), and the naive before/after comparison.
 
 **Who paid the fee, riders or drivers?** It is a separate line on the rider's bill, and driver pay per
-trip did not change significantly, so it appears to have been passed through to riders.
+trip did not change significantly, so it appears to have been passed through to riders. Exception: Lyft refunded it to its riders until
+Jan 31, 2025. The trip records still show the fee as charged, so the 99% means "charged".
+
+**Lyft refunded the fee in January. Doesn't that change your result?** We re-ran the model with
+February only, after the refund ended: the effect on trips is +0.4% (95% CI −5.5% to +6.7%), so the
+conclusion is the same. January alone gives −1.0% (−6.6% to +4.9%).
+
+**Did Uber and Lyft respond differently?** Yes, a little. Uber: no change in either month. Lyft: zone
+trips rose 7.6% (CI +0.8% to +14.7%) in January, while Lyft refunded the fee, and fell 3.6% (not
+significant) in February. That fits riders moving to Lyft while it was cheaper, but it is one of many
+estimates, so we call it suggestive. Lyft's zone fares and driver pay per trip also fell about 5–7%
+relative to outer trips. Uber has about 74% of trips, so the overall numbers mostly reflect Uber.
+
+**Why isn't the Uber/Lyft split on the slides?** It doesn't change the main answer, and five minutes
+only fits three takeaways. It is in the README and `output/estimates_robustness.csv`.
+
+**Where are airport trips?** JFK and LaGuardia are in Queens in the zone lookup, so outer-borough
+trips to or from them are in the comparison group; trips between the zone and an airport count as zone
+trips. Moving JFK/LGA trips out of the comparison group changes the trip effect from −0.3% to −0.2%.
+
+**Could the fee have changed your control group (spillover)?** We compared outer-borough trips with
+the year before on their own: +1.8% (CI −4.2% to +8.1%), no clear change. This check has no comparison
+group of its own, so citywide shocks are not removed; it is a rough check. Outer-borough base fares
+fell 3.2% more in January 2025 than in January 2024, but not in February, so we don't read much into it.
