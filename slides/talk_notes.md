@@ -100,16 +100,16 @@ found almost the same pattern in the year without the policy.
 **What didn't work?** Lyft's on-scene time (mostly missing), and the naive before/after comparison.
 
 **Who paid the fee, riders or drivers?** It is a separate line on the rider's bill, and driver pay per
-trip did not change significantly, so it appears to have been passed through to riders. Exception: Lyft refunded it to its riders until
-Jan 31, 2025. The trip records still show the fee as charged, so the 99% means "charged".
+trip did not change significantly, so it appears to have been passed through to riders. Exception: in January 2025 Lyft gave
+riders a $1.50 credit toward a later Lyft or Citi Bike ride for each fee (usable within a week). The trip records still show the fee as charged, so the 99% means "charged".
 
-**Lyft refunded the fee in January. Doesn't that change your result?** We re-ran the model with
-February only, after the refund ended: the effect on trips is +0.4% (95% CI −5.5% to +6.7%), so the
+**Lyft gave riders a credit for the fee in January. Doesn't that change your result?** We re-ran the model with
+February only, after the credit ended: the effect on trips is +0.4% (95% CI −5.5% to +6.7%), so the
 conclusion is the same. January alone gives −1.0% (−6.6% to +4.9%).
 
 **Did Uber and Lyft respond differently?** Yes, a little. Uber: no change in either month. Lyft: zone
-trips rose 7.6% (CI +0.8% to +14.7%) in January, while Lyft refunded the fee, and fell 3.6% (not
-significant) in February. That fits riders moving to Lyft while it was cheaper, but it is one of many
+trips rose 7.6% (CI +0.8% to +14.7%) in January, while Lyft gave the credit, and fell 3.6% (not
+significant) in February. That fits riders moving to Lyft while repeat rides were cheaper, but it is one of many
 estimates, so we call it suggestive. Lyft's zone fares and driver pay per trip also fell about 5–7%
 relative to outer trips. Uber has about 74% of trips, so the overall numbers mostly reflect Uber.
 
