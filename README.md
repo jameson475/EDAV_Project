@@ -9,8 +9,8 @@ ride-hail trips, wait times, fares and driver pay in the CBD changed.
 **Findings.** The drop in CBD trips after January 5 (−7.9% relative to outer-borough trips) is almost
 the same as the normal winter drop a year earlier (−7.5%, no fee). Adjusted for that seasonal pattern,
 the estimated effect on trips is −0.3% (95% CI −5.2% to +4.9%), and fares, driver pay and wait times
-also show no significant change. The fee was charged on 99% of CBD trips ($18.4M in Jan 6–Feb 28; Lyft refunded it to its
-riders until Jan 31), but it was about 4% of an average $40 trip and smaller than the usual winter fall in base fares.
+also show no significant change. The fee was charged on 99% of CBD trips ($18.4M in Jan 6–Feb 28; in January Lyft gave its
+riders a $1.50 credit toward a later ride for each fee), but it was about 4% of an average $40 trip and smaller than the usual winter fall in base fares.
 
 Slides: `slides/slides.pdf`.
 
@@ -80,10 +80,13 @@ cd slides && pdflatex slides.tex                       # -> slides/slides.pdf
 
 Same model as the main estimate, on other samples and "after" windows:
 
-- **Lyft fee credit.** Lyft credited riders the $1.50 fee through Jan 31, 2025, so in January Lyft
-  riders did not effectively pay it. The data do not show the credit: `cbd_congestion_fee` is charged on
-  98% of Lyft CBD trips in both January and February 2025 (99% for Uber), so the "99% paid" figure
-  means "charged", and Lyft riders were refunded it in January (`rider_cost_by_company.csv`).
+- **Lyft fee credit.** For every CBD fee a rider paid from Jan 5 to Jan 31, 2025, Lyft gave a $1.50
+  credit toward a later Lyft or Citi Bike ride, usable within a week
+  ([Lyft](https://www.lyft.com/blog/posts/navigating-the-new-nyc-congestion-fee-with-lyft)). It was a
+  credit, not a refund: the trip itself still cost the fee, but a rider who rode Lyft again got it back.
+  The data do not show the credit: `cbd_congestion_fee` is charged on 98% of Lyft CBD trips in both
+  January and February 2025 (99% for Uber), so the "99% paid" figure means "charged"
+  (`rider_cost_by_company.csv`).
   We re-estimate with the after window set to Jan 6–31 only and Feb 1–28 only, and for each company:
 
   | Trips, CBD vs outer (95% CI) | Jan 6–Feb 28 | Jan 6–31 | Feb 1–28 |
@@ -93,8 +96,8 @@ Same model as the main estimate, on other samples and "after" windows:
   | Lyft only | +1.6% (−4.1, +7.7) | **+7.6% (+0.8, +14.7)** | −3.6% (−8.3, +1.3) |
 
   The pooled result does not depend on January. Lyft looks different: its CBD trips rose in January,
-  when Lyft riders were refunded the fee, and fell in February, after the credit ended. This fits riders
-  switching to Lyft while it was cheaper, but it is one of many estimates in the table and Lyft's CI is
+  while Lyft gave the credit, and fell in February, after the credit ended. This fits riders
+  switching to Lyft while repeat rides were cheaper, but it is one of many estimates in the table and Lyft's CI is
   wide, so treat it as suggestive. Lyft's CBD base fare per trip (−6.8%, CI −10.2 to −3.2) and driver
   pay per trip (−5.1%, CI −8.2 to −1.9) also fell relative to outer trips, in both months; Uber's did not
   change. The pooled fare and pay estimates (no significant change) are mostly Uber, which has about 74%
